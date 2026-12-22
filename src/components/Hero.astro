@@ -1,0 +1,13 @@
+---
+// 장식만 있는 첫 화면. 3D 는 페이지가 다 뜬 뒤 쉬는 틈에 받아서 천천히 나타난다(로딩 화면 없음).
+// 그래픽 가속이 없거나 데이터 절약 중이면 이 칸을 접는다.
+---
+
+<div class="hero" id="hero" aria-hidden="true">
+  <canvas class="hero-canvas"></canvas>
+</div>
+
+<script>
+  import { bootHero } from '../scripts/hero-boot';
+  bootHero();
+</script>

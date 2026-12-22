@@ -1,0 +1,107 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import PostCard from '../components/PostCard.astro';
+import { formatDate, getPosts, PAGE_SIZE, SITE, toCard } from '../lib/site';
+
+const posts = await getPosts();
+const cards = posts.map(toCard);
+const pages = Math.ceil(cards.length / PAGE_SIZE);
+const latest = posts[0]?.post.data.date;
+
+const about = [
+  'AX Product Manager & Full-Stack Engineer',
+  'Solo-built, end to end — from planning to production.',
+];
+const stack = ['Expo · React Native', 'Supabase · Postgres', 'Row Level Security', 'Docker', 'S3 API', 'Python · GPU worker', 'Astro', 'three.js'];
+const links = [
+  { label: 'GitHub', href: SITE.github, rel: 'me' },
+  { label: 'WeVolley', href: 'https://wevolley.sub-co.com' },
+  { label: 'WeavePlay', href: 'https://weaveplay.app' },
+  { label: 'RSS', href: '/rss.xml' },
+];
+const projects = [
+  {
+    name: '위브플레이 · 위볼리',
+    en: 'WeavePlay',
+    kind: '생활체육 AI 코칭 · 배구 클럽 앱',
+    href: 'https://weaveplay.app',
+  },
+];
+---
+
+<Base>
+  <Hero />
+
+  <nav class="shortcuts" aria-label="소개">
+    <button class="shortcut" type="button" data-sheet="sheet-about" aria-haspopup="dialog" aria-label="About 열기">
+      <span class="shortcut-title">[About]</span>
+      <span class="shortcut-key" aria-hidden="true">+</span>
+    </button>
+    <button class="shortcut" type="button" data-sheet="sheet-projects" aria-haspopup="dialog" aria-label="Projects 열기">
+      <span class="shortcut-title">[Projects]</span>
+      <span class="shortcut-key" aria-hidden="true">+</span>
+    </button>
+  </nav>
+
+  <div class="lede">
+    <h1>Tech Notes</h1>
+    <span>글 {posts.length}개{latest && ` · 최근 ${formatDate(latest)}`}</span>
+  </div>
+
+  <section class="panel" id="posts" aria-labelledby="posts-title">
+    <div class="panel-head">
+      <h2 class="panel-title" id="posts-title">[Posts]</h2>
+    </div>
+    <div class="panel-body cards" data-next={pages > 1 ? 2 : undefined}>
+      {cards.slice(0, PAGE_SIZE).map((c) => <PostCard {...c} />)}
+    </div>
+    {pages > 1 && <div class="more" aria-hidden="true" />}
+    <template id="card-template"><PostCard id="" no={0} title="" description="" date="" coverSvg="" /></template>
+  </section>
+
+  <dialog class="sheet" id="sheet-about" aria-labelledby="sheet-about-title">
+    <div class="panel-head">
+      <h2 class="panel-title" id="sheet-about-title">[About]</h2>
+      <button class="panel-key end" type="button" data-close aria-label="닫기">−</button>
+    </div>
+    <div class="sheet-body">
+      {about.map((p) => <p class="type">{p}</p>)}
+      <h3 class="sheet-sub type">[Stack]</h3>
+      <ul class="chips rise-in">{stack.map((s) => <li>{s}</li>)}</ul>
+      <h3 class="sheet-sub type">[Links]</h3>
+      <div class="sheet-links rise-in">
+        {
+          links.map((l) => (
+            <a class="btn" href={l.href} rel={l.rel}>
+              {l.label} <span class="btn-key" aria-hidden="true">↗</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="sheet-projects" aria-labelledby="sheet-projects-title">
+    <div class="panel-head">
+      <h2 class="panel-title" id="sheet-projects-title">[Projects]</h2>
+      <button class="panel-key end" type="button" data-close aria-label="닫기">−</button>
+    </div>
+    <div class="sheet-body">
+      {
+        projects.map((p) => (
+          <article class="project">
+            <div class="project-text">
+              <h3 class="project-name type">{p.name}</h3>
+              <p class="project-kind type">{p.kind}</p>
+            </div>
+            <a class="btn rise-in" href={p.href} aria-label={`${p.en} 바로가기`}>
+              <span class="btn-label">{p.en}</span>
+              <span class="btn-key" aria-hidden="true">↗</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </dialog>
+</Base>

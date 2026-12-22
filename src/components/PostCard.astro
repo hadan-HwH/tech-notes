@@ -1,0 +1,19 @@
+---
+import { pad, type CardData } from '../lib/site';
+
+type Props = CardData;
+
+const { id, no, title, description, date, coverSvg, project } = Astro.props;
+---
+
+<a class="card" href={`/posts/${id}/`}>
+  <div class="cover" style={`view-transition-name: cover-${id}`} aria-hidden="true">
+    <Fragment set:html={coverSvg} />
+    <span class="cover-meta"><span>[{pad(no)}]</span><span>{date}</span></span>
+  </div>
+  <div class="card-text">
+    <p class="card-tag" hidden={!project}>{project && `#${project}`}</p>
+    <h3 class="card-title" style={`view-transition-name: title-${id}`}>{title}</h3>
+    <p class="card-desc">{description}</p>
+  </div>
+</a>

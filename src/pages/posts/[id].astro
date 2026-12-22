@@ -1,0 +1,138 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getPosts, pad, PROJECT_TAGS, readingMinutes, SITE, type Post } from '../../lib/site';
+import { coverArt } from '../../lib/cover-art';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map(({ post, no }, i) => ({
+    params: { id: post.id },
+    props: { post, no, newer: posts[i - 1]?.post ?? null, older: posts[i + 1]?.post ?? null },
+  }));
+}
+
+interface Props {
+  post: Post;
+  no: number;
+  newer: Post | null;
+  older: Post | null;
+}
+
+const { post, no, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+// 절이 많은 글만 목차를 단다
+const toc = headings.filter((h) => h.depth === 2);
+const { title, description, date, tags } = post.data;
+const coverSvg = coverArt(post.id, post.data.cover);
+const url = new URL(`/posts/${post.id}/`, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: date.toISOString(),
+  inLanguage: 'ko',
+  url,
+  author: { '@type': 'Person', name: SITE.author, url: SITE.github },
+};
+---
+
+<Base title={title} description={description} jsonLd={jsonLd} ogType="article" progress>
+  <article class="panel post">
+    <div class="panel-head">
+      <a class="panel-key start" href="/" aria-label="처음으로">←</a>
+      <span class="panel-title">[Posts / {pad(no)}]</span>
+    </div>
+    <div class="panel-body article">
+      <div class="cover" style={`view-transition-name: cover-${post.id}`} aria-hidden="true">
+        <Fragment set:html={coverSvg} />
+        <span class="cover-meta"><span>[{pad(no)}]</span><span>{formatDate(date)}</span></span>
+      </div>
+      <h1 class="post-title" style={`view-transition-name: title-${post.id}`}>{title}</h1>
+      <p class="post-meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        <span>읽는 시간 {readingMinutes(post.body)}분</span>
+        {tags.map((t) => <span class:list={{ 'is-project': PROJECT_TAGS.includes(t) }}>#{t}</span>)}
+      </p>
+      {
+        toc.length >= 5 && (
+          <details class="toc">
+            <summary>
+              <span>[Index]</span>
+              <span class="toc-count">{toc.length}개</span>
+              <span class="sign" aria-hidden="true" />
+            </summary>
+            <ol>
+              {toc.map((h, i) => (
+                <li>
+                  <a href={`#${h.slug}`}>
+                    <span class="k">{pad(i + 1)}</span>
+                    <span>{h.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
+      <div class="prose">
+        <Content />
+      </div>
+      <div class="post-end">
+        <button class="btn is-key" type="button" data-action="copy" aria-label="링크 복사">
+          <span class="btn-key" aria-hidden="true">
+            <svg class="icon-idle" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <path d="M6.6 9.4l2.8-2.8M7.3 4.6l1.1-1.1a2.6 2.6 0 0 1 3.7 3.7l-1.1 1.1M8.7 11.4l-1.1 1.1a2.6 2.6 0 0 1-3.7-3.7l1.1-1.1" />
+            </svg>
+            <svg class="icon-done" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.5 8.5l3 3 6-7" />
+            </svg>
+          </span>
+          <span class="sr-only" aria-live="polite"></span>
+        </button>
+        <a class="btn is-key" href="/#posts" aria-label="글 목록">
+          <span class="btn-key" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <path d="M6 4h7.5M6 8h7.5M6 12h7.5" />
+              <circle cx="3" cy="4" r="0.9" fill="currentColor" stroke="none" />
+              <circle cx="3" cy="8" r="0.9" fill="currentColor" stroke="none" />
+              <circle cx="3" cy="12" r="0.9" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+        </a>
+        <a class="btn is-key to-top" href="#top" aria-label="맨 위로"><span class="btn-key" aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </article>
+
+  {
+    (newer || older) && (
+      <nav class="panel" aria-label="다른 글">
+        <div class="panel-head">
+          <span class="panel-title">[More]</span>
+        </div>
+        <div class="panel-body">
+          <ul class="rows is-stack">
+            {older && (
+              <li>
+                <a href={`/posts/${older.id}/`}>
+                  <span class="k">← 이전 글</span>
+                  <span>{older.data.title}</span>
+                </a>
+              </li>
+            )}
+            {newer && (
+              <li>
+                <a href={`/posts/${newer.id}/`}>
+                  <span class="k">다음 글 →</span>
+                  <span>{newer.data.title}</span>
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      </nav>
+    )
+  }
+</Base>

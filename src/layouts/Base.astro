@@ -1,0 +1,135 @@
+---
+import '../styles/global.css';
+import { SITE } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** 글 페이지의 구조화 데이터(검색 결과에 날짜 · 글쓴이) */
+  jsonLd?: Record<string, unknown>;
+  ogType?: 'website' | 'article';
+  /** 위 바 아랫선에 읽은 만큼 표시(글 페이지) */
+  progress?: boolean;
+}
+
+const { title, description = SITE.description, jsonLd, ogType = 'website', progress = false } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.title}` : `${SITE.title} | ${SITE.author}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const speculation = { prerender: [{ where: { href_matches: '/posts/*' }, eagerness: 'moderate' }] };
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="theme-color" content="#1b1b1e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {}
+      // 사이트 안에서 페이지 넘김 효과로 들어오면 처음 등장 효과는 건너뛴다
+      addEventListener('pagereveal', (e) => {
+        if (e.viewTransition) document.documentElement.classList.add('is-vt');
+      });
+    </script>
+    <script type="speculationrules" is:inline set:html={JSON.stringify(speculation)} />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a class="brand" href="/">{SITE.name}</a>
+          <button class="key" type="button" data-action="theme" aria-label="밝게 · 어둡게 바꾸기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+            </svg>
+          </button>
+          <a class="key" href="/rss.xml" aria-label="RSS 구독">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14" />
+              <circle cx="6" cy="18" r="1.4" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          {progress && <span class="progress" aria-hidden="true"></span>}
+        </div>
+      </header>
+
+      <slot />
+    </div>
+
+    <script>
+      // 스크립트는 이것 하나(작아서 HTML 안에 들어간다). 시트 · 글 이어 붙이기는 해당 요소가 없는 페이지에선 아무것도 안 한다
+      import { calm, decode } from '../scripts/fx';
+      import { initSheets } from '../scripts/sheet';
+      import { morePosts } from '../scripts/more-posts';
+      import { gridSignals } from '../scripts/grid-signals';
+
+      initSheets();
+      morePosts();
+      gridSignals();
+
+      const root = document.documentElement;
+      document.querySelector('[data-action="theme"]')?.addEventListener('click', () => {
+        const next = (root.dataset.theme ?? 'dark') === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {}
+        document.dispatchEvent(new CustomEvent('themechange'));
+      });
+
+      // 사이트 글 복사 · 잘라내기 막기(글자 고르기는 CSS 가 막는다)
+      for (const type of ['copy', 'cut']) document.addEventListener(type, (event) => event.preventDefault());
+
+      // 글 끝 링크 버튼: 글 주소만 복사한다(위의 막기와 상관없는 클립보드 쓰기)
+      document.querySelector<HTMLButtonElement>('[data-action="copy"]')?.addEventListener('click', async (event) => {
+        const button = event.currentTarget as HTMLButtonElement;
+        const status = button.querySelector('.sr-only');
+        let done = false;
+        try {
+          await navigator.clipboard.writeText(location.origin + location.pathname);
+          done = true;
+        } catch {}
+        button.classList.toggle('is-done', done);
+        if (status) status.textContent = done ? '링크를 복사했습니다' : '링크를 복사하지 못했습니다';
+        setTimeout(() => {
+          button.classList.remove('is-done');
+          if (status) status.textContent = '';
+        }, 1600);
+      });
+
+      // 창 제목: 처음 보일 때 한 번, 글자가 섞였다가 왼쪽부터 제자리를 찾는다(0.5초). 시트 안 제목은 열 때 시트가 한다
+      if (!calm()) {
+        const seen = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              seen.unobserve(entry.target);
+              decode(entry.target as HTMLElement);
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px' },
+        );
+        document.querySelectorAll<HTMLElement>('.panel-title, .shortcut-title').forEach((el) => {
+          if (!el.closest('dialog')) seen.observe(el);
+        });
+      }
+    </script>
+  </body>
+</html>
