@@ -1,76 +1,77 @@
 <h1 align="center">Tech Notes</h1>
 
 <p align="center">
-  기술 블로그 <a href="https://blog.sub-co.com"><b>blog.sub-co.com</b></a>의 소스 코드와 글 원문입니다.<br>
-  앱, 인프라, 영상 AI를 만들며 무엇을 왜 골랐는지 적습니다.
+  앱 개발, 인프라, 영상 AI의 기술 선택과 구현 과정을 기록하는 블로그<br>
+  <a href="https://blog.sub-co.com"><b>blog.sub-co.com</b></a>
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Astro-6-BC52EE?style=flat-square" alt="Astro 6">
-  <img src="https://img.shields.io/badge/three.js-0.180-000000?style=flat-square" alt="three.js 0.180">
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square" alt="TypeScript">
-</p>
+<table>
+  <tr>
+    <th width="50%">첫 화면</th>
+    <th width="50%">글 페이지</th>
+  </tr>
+  <tr>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/home-dark.webp">
+        <img src="assets/home-light.webp" width="100%" alt="블로그 첫 화면. 점으로 표현한 3D 조형물 아래에 소개, 프로젝트, 글 목록이 있다">
+      </picture>
+    </td>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/post-dark.webp">
+        <img src="assets/post-light.webp" width="100%" alt="글 페이지. 선과 점으로 그린 지도 표지 아래에 제목, 날짜, 읽는 시간, 목차가 있다">
+      </picture>
+    </td>
+  </tr>
+</table>
 
-| 어두운 테마 | 밝은 테마 |
-|:---:|:---:|
-| <img src="assets/home-dark.png" width="100%" alt="어두운 테마의 첫 화면. 비틀린 고리 모양의 3D 조형물 아래에 소개, 프로젝트, 글 목록이 있다"> | <img src="assets/home-light.png" width="100%" alt="밝은 테마의 첫 화면. 같은 조형물이 점으로 그려져 있다"> |
+## 프로젝트 소개
 
-## 요약
+제품을 개발하며 내린 기술적 결정과 구현 과정을 정리하는 개인 블로그입니다. 어떤 대안을 비교했고 왜 그 방법을 선택했는지, 적용한 결과가 어땠는지를 중심으로 기록합니다.
 
-- 글은 정적 페이지(Astro)로 만들고 3D는 첫 화면 조형물에만 씁니다(three.js).
-- 페이지 전환과 미리 불러오기는 브라우저 기본 기능(View Transitions, Speculation Rules)만 씁니다.
-- 글 표지는 그림 파일 없이 빌드할 때 SVG로 그립니다.
+이 저장소에는 블로그의 전체 소스 코드와 글 원문이 있습니다. 글은 정적 페이지로 생성하고 3D 그래픽은 첫 화면에만 사용합니다.
 
-## 글
+## 글 목록
 
 원문은 [`src/content/posts/`](src/content/posts/)에 있습니다.
 
-| 분야 | 글 |
-|---|---|
-| 영상 AI | [영상 AI를 폰으로 옮기며](https://blog.sub-co.com/posts/wevolley-on-device-ai/)<br>[AI 모델링을 직접 하기로 결심한 이유](https://blog.sub-co.com/posts/wevolley-ai-modeling/) |
-| 인프라 | [인프라 이주기](https://blog.sub-co.com/posts/wevolley-infra-migration/)<br>[백엔드를 옮긴 22분](https://blog.sub-co.com/posts/wevolley-infra-migration-2/)<br>[운영 파이프라인, 전과 후](https://blog.sub-co.com/posts/wevolley-infra-migration-3/) |
-| 기획, 디자인 | [2.0 UI/UX 개편](https://blog.sub-co.com/posts/wevolley-v2-uiux/)<br>[위볼리 디자인 회고](https://blog.sub-co.com/posts/wevolley-design-retro/) |
-| 개발, QA | [빌링 시스템](https://blog.sub-co.com/posts/wevolley-billing/)<br>[위볼리 지도를 오픈소스로](https://blog.sub-co.com/posts/wevolley-open-map/)<br>[QA 프로세스](https://blog.sub-co.com/posts/wevolley-qa-process/) |
+| 분야 | 글 | 내용 |
+|---|---|---|
+| 영상 AI | [영상 AI를 폰으로 옮기며](https://blog.sub-co.com/posts/wevolley-on-device-ai/) | 모델 양자화와 영상 처리 최적화 |
+| 영상 AI | [AI 모델링을 직접 하기로 결심한 이유](https://blog.sub-co.com/posts/wevolley-ai-modeling/) | 범용 AI와 전용 모델의 정확도와 비용 비교 |
+| 인프라 | [인프라 이주기 1편](https://blog.sub-co.com/posts/wevolley-infra-migration/) | 관리형 서비스에서 직접 운영으로 전환한 배경 |
+| 인프라 | [인프라 이주기 2편](https://blog.sub-co.com/posts/wevolley-infra-migration-2/) | 백엔드 이전 설계와 실행 과정 |
+| 인프라 | [인프라 이주기 3편](https://blog.sub-co.com/posts/wevolley-infra-migration-3/) | 빌드, 배포, 운영 파이프라인 통합 |
+| 개발 | [위볼리 지도를 오픈소스로](https://blog.sub-co.com/posts/wevolley-open-map/) | 상용 지도에서 오픈소스 지도로 전환 |
+| 개발 | [빌링 시스템](https://blog.sub-co.com/posts/wevolley-billing/) | 구독 결제 구조 설계와 결제 연동 |
+| 품질 | [QA 프로세스](https://blog.sub-co.com/posts/wevolley-qa-process/) | 단계별 검증 체계와 회귀 방지 |
+| 디자인 | [2.0 UI/UX 개편](https://blog.sub-co.com/posts/wevolley-v2-uiux/) | 앱의 화면 구조와 다크 모드 개편 |
+| 디자인 | [위볼리 디자인 회고](https://blog.sub-co.com/posts/wevolley-design-retro/) | 브랜드와 디자인 시스템의 변화 |
 
 ## 주요 기능
 
 | 기능 | 설명 |
 |---|---|
-| 첫 화면 조형물 | 단면이 네모인 고리를 비튼 3D 조형물입니다. 들어올 때마다 점무늬와 유리 재질 중 하나가 나옵니다. |
-| 배경 신호 | 격자를 따라 빛이 흐르다 칸 모서리에서 가끔 꺾입니다. |
-| 글 목록 | 처음에 6개를 보여 주고 끝에 가까워지면 다음 6개를 이어 붙입니다. |
-| 글 페이지 | 읽는 시간, 읽은 만큼 차오르는 막대, 목차, 링크 복사가 있습니다. |
-| 테마 | 테마를 바꾸면 코드 강조, 표지, 배경, 3D 색이 함께 바뀌고 다음 방문에도 남습니다. |
-| 검색과 구독 | 사이트맵, 구조화 데이터(JSON-LD), RSS를 빌드할 때 만듭니다. |
-
-## 구현 방식
-
-- **3D는 나중에 받습니다.** 페이지가 다 뜬 뒤 브라우저가 쉬는 틈에 three.js를 받습니다. 그래픽 가속이 없거나 데이터 절약 중이면 받지 않습니다. → [`hero-boot.ts`](src/scripts/hero-boot.ts)
-- **클라이언트 라우터를 쓰지 않습니다.** 페이지 전환은 CSS View Transitions로, 글 미리 불러오기는 Speculation Rules로 합니다.
-- **표지는 코드로 그립니다.** 글 주소를 씨앗으로 점과 선의 SVG를 만들어 빌드할 때마다 같은 그림이 나옵니다. → [`cover-art.ts`](src/lib/cover-art.ts)
-- **안 보일 때는 멈춥니다.** 3D와 배경은 탭이 보이지 않으면 멈춥니다. 움직임 줄이기를 켜면 3D는 멈춘 그림 한 장이 되고 배경 신호는 꺼집니다.
-- **글 속 구조도도 코드로 그립니다.** Python 스크립트가 SVG로 그려 글에 넣습니다. → [`assets-src/`](assets-src/)
-
-## 성능
-
-| 페이지 | 첫 화면 | 전송량 | Lighthouse 성능 |
-|---|---|---|---|
-| 첫 페이지(3D 포함) | 1.4초 | 139KB | 100 |
-| 글 페이지 | 1.1초 | 21~66KB | 100 |
-
-Lighthouse 모바일 설정에 그래픽 가속을 켜고 여러 번 측정한 중앙값입니다. 접근성, 권장사항, 검색 최적화 점수도 모두 100입니다.
+| 첫 화면 | 점묘와 유리 재질의 3D 조형물을 표시합니다. 그래픽 가속이 없는 기기에서는 생략합니다. |
+| 표지 생성 | 글마다 지정한 아이콘을 점과 선으로 표현한 SVG 표지를 빌드할 때 생성합니다. |
+| 글 읽기 | 목차, 예상 읽기 시간, 진행 표시, 링크 복사를 제공합니다. |
+| 테마 | 밝은 테마와 어두운 테마를 지원하고 선택한 테마를 다음 방문에도 유지합니다. |
+| 페이지 이동 | 클라이언트 라우터 없이 View Transitions와 Speculation Rules를 사용합니다. |
+| 검색과 구독 | 사이트맵, 구조화 데이터, RSS를 빌드할 때 생성합니다. |
 
 ## 저장소 구성
 
 ```
 tech-notes/
 ├── src/
-│   ├── content/posts/   # 글(Markdown)과 글 속 그림
-│   ├── pages/           # 첫 페이지, 글 페이지, 다음 목록 JSON, RSS
+│   ├── content/posts/   # 글 원문과 본문 그림
+│   ├── pages/           # 첫 화면, 글 페이지, RSS
+│   ├── components/      # 3D 첫 화면, 글 카드
 │   ├── lib/             # 사이트 설정, 표지 생성
-│   ├── scripts/         # 3D 조형물, 배경 신호, 목록 이어 붙이기
-│   └── styles/
-├── assets-src/          # 글 속 구조도를 그리는 스크립트
+│   ├── scripts/         # 3D 조형물, 배경 효과, 글 목록 추가 로딩
+│   └── styles/          # 테마와 공통 스타일
+├── assets-src/          # 본문 그림을 생성하는 Python 스크립트
 └── scripts/             # 배포, 화면 캡처
 ```
 
@@ -79,28 +80,28 @@ tech-notes/
 Node.js 22.12 이상이 필요합니다.
 
 ```bash
+git clone https://github.com/hadan-HwH/tech-notes.git
+cd tech-notes
 npm install
 npm run dev      # http://127.0.0.1:4321
-npm run build    # dist/
+npm run build    # dist/에 정적 페이지 생성
 ```
 
 <details>
-<summary><b>배포와 그 밖의 명령</b></summary>
+<summary><b>배포와 추가 명령</b></summary>
 
 <br>
 
 ```bash
-# 도메인 바꾸기(사이트맵, RSS, 대표 주소가 따라 바뀝니다)
+# 사이트 주소 변경
 SITE_URL=https://example.com npm run build
 
-# 화면 캡처(playwright 필요)
+# 화면 캡처, Playwright 필요
 node scripts/shots.mjs http://127.0.0.1:4321 shots
 
 # S3와 CloudFront에 배포
 S3_BUCKET=<버킷> CLOUDFRONT_DISTRIBUTION_ID=<배포 ID> npm run deploy
 ```
-
-새 글은 `src/content/posts/<영문-주소>.md`에 제목, 설명, 날짜, 태그를 적습니다.
 
 </details>
 
