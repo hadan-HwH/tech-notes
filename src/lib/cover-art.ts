@@ -1,5 +1,5 @@
 /** Build-only artwork. No image assets, browser code, or non-deterministic random state. */
-export const COVER_ICONS = ['map-pin', 'server-move', 'stopwatch', 'pipes', 'volleyball', 'screens', 'phone-chip', 'video-tabs'] as const;
+export const COVER_ICONS = ['map-pin', 'server-move', 'stopwatch', 'pipes', 'volleyball', 'screens', 'phone-chip', 'shield-check', 'play', 'coin-cycle'] as const;
 export type CoverIcon = (typeof COVER_ICONS)[number];
 
 type Point = [number, number];
@@ -180,17 +180,48 @@ function geometry(icon?: CoverIcon) {
       line([rot([186, 198]), rot([214, 198])], 1);
       break;
     }
-    case 'video-tabs': {
-      const t = 0.1;
-      const rot = (p: Point): Point => [200 + (p[0] - 200) * Math.cos(t) - (p[1] - 126) * Math.sin(t),
-        126 + (p[0] - 200) * Math.sin(t) + (p[1] - 126) * Math.cos(t)];
-      const phone = [...arc(232, 60, 16, 16, -TAU / 4, 0), ...arc(232, 192, 16, 16, 0, TAU / 4),
-        ...arc(168, 192, 16, 16, TAU / 4, TAU / 2), ...arc(168, 60, 16, 16, TAU / 2, TAU * 3 / 4)].map(rot);
-      const play = ([[188, 88], [222, 110], [188, 132], [188, 88]] as Point[]).map(rot);
-      surface(phone, [play]);
-      line(([[152, 168], [248, 168]] as Point[]).map(rot), 1);
-      for (const x of [168, 184, 200, 216, 232]) line(([[x - 5, 184], [x + 5, 184]] as Point[]).map(rot), 3);
-      line([rot([188, 54]), rot([212, 54])], 1);
+    case 'shield-check': {
+      const shield = [...curve([200, 42], [220, 56], [244, 62], [264, 62]),
+        ...curve([264, 62], [268, 126], [250, 178], [200, 210]),
+        ...curve([200, 210], [150, 178], [132, 126], [136, 62]),
+        ...curve([136, 62], [156, 62], [180, 56], [200, 42])];
+      const check: Point[] = [[163, 122], [174, 111], [192, 130], [229, 88], [240, 98], [192, 153]];
+      surface(shield, [[...check, check[0]]]);
+      const inner = shield.map((p): Point => [200 + (p[0] - 200) * 0.84, 124 + (p[1] - 124) * 0.84]);
+      line([...inner, inner[0]], 1);
+      break;
+    }
+    case 'play': {
+      const tri: Point[] = [[154, 40], [262, 108], [154, 176]];
+      const corner = (i: number): Point[] => {
+        const v = tri[i];
+        const toward = (q: Point): Point => [v[0] + (q[0] - v[0]) * 22 / distance(v, q), v[1] + (q[1] - v[1]) * 22 / distance(v, q)];
+        return curve(toward(tri[(i + 2) % 3]), v, v, toward(tri[(i + 1) % 3]));
+      };
+      const play = [0, 1, 2].flatMap(corner);
+      surface(play);
+      const inner = play.map((p): Point => [187 + (p[0] - 187) * 0.56, 108 + (p[1] - 108) * 0.56]);
+      line([...inner, inner[0]], 1);
+      line([[142, 195], [262, 195]], 1);
+      for (const x of [154, 178, 202, 226, 250]) line([[x - 6, 206], [x + 6, 206]], 3);
+      break;
+    }
+    case 'coin-cycle': {
+      const at = (r: number, a: number): Point => [200 + r * Math.cos(a), 122 + r * Math.sin(a)];
+      for (const from of [-TAU * 0.47, TAU * 0.03]) {
+        const to = from + TAU * 0.33;
+        const outer = arc(200, 122, 80, 80, from, to), inner = arc(200, 122, 62, 62, to, from);
+        const head = [at(80, to), at(95, to), at(71, to + 0.52), at(47, to), at(62, to)];
+        regions.push({ outer: [...outer, ...head, ...inner], holes: [] });
+        line(outer);
+        line(head);
+        line(inner);
+        line([at(62, from), at(80, from)]);
+      }
+      surface(arc(200, 122, 38));
+      line([[180, 108], [190, 138], [200, 114], [210, 138], [220, 108]], 3);
+      line([[176, 119], [224, 119]], 3);
+      line([[176, 127], [224, 127]], 3);
       break;
     }
     default:

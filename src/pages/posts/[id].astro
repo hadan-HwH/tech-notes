@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { formatDate, getPosts, pad, PROJECT_TAGS, readingMinutes, SITE, type Post } from '../../lib/site';
+import { formatDate, getPosts, orderTags, pad, PROJECT_TAGS, readingMinutes, SITE, type Post } from '../../lib/site';
 import { coverArt } from '../../lib/cover-art';
 
 export async function getStaticPaths() {
@@ -53,7 +53,7 @@ const jsonLd = {
       <p class="post-meta">
         <time datetime={date.toISOString()}>{formatDate(date)}</time>
         <span>읽는 시간 {readingMinutes(post.body)}분</span>
-        {tags.map((t) => <span class:list={{ 'is-project': PROJECT_TAGS.includes(t) }}>#{t}</span>)}
+        {orderTags(tags).map((t) => <span class:list={{ 'is-project': PROJECT_TAGS.includes(t) }}>#{t}</span>)}
       </p>
       {
         toc.length >= 5 && (

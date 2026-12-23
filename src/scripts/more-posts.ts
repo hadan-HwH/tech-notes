@@ -1,6 +1,7 @@
 // 처음 화면 글 목록: 끝에 가까워지면 다음 쪽(/posts/page/<n>.json)을 받아 카드를 붙인다. 글 목록 페이지는 따로 없다
 
 import type { CardData } from '../lib/site';
+import { isLongHead, splitTitle } from '../lib/title';
 
 export function morePosts(): void {
   const list = document.querySelector<HTMLElement>('.cards[data-next]');
@@ -22,11 +23,20 @@ export function morePosts(): void {
     const [no, date] = card.querySelectorAll('.cover-meta > span');
     no.textContent = `[${String(c.no).padStart(2, '0')}]`;
     date.textContent = c.date;
-    const tag = card.querySelector<HTMLElement>('.card-tag')!;
-    tag.textContent = c.project ? `#${c.project}` : '';
-    tag.hidden = !c.project;
-    const title = card.querySelector<HTMLElement>('.card-title')!;
-    title.textContent = c.title;
+    const tagLine = card.querySelector<HTMLElement>('.card-tags')!;
+    const tag = (text: string, project = false) => {
+      const span = document.createElement('span');
+      span.textContent = `#${text}`;
+      if (project) span.className = 'is-project';
+      return span;
+    };
+    tagLine.replaceChildren(...(c.project ? [tag(c.project, true)] : []), ...c.roles.map((r) => tag(r)));
+    tagLine.hidden = tagLine.childElementCount === 0;
+    const title = card.querySelector<HTMLElement>('.cover-title')!;
+    const { head, sub } = splitTitle(c.title);
+    title.querySelector('.cover-head')!.textContent = head;
+    title.querySelector('.cover-sub')!.textContent = sub;
+    title.classList.toggle('is-long', isLongHead(head));
     title.style.viewTransitionName = `title-${c.id}`;
     card.querySelector('.card-desc')!.textContent = c.description;
     return card;

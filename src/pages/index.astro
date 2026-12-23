@@ -16,14 +16,13 @@ const about = [
 const stack = ['Expo · React Native', 'Supabase · Postgres', 'Row Level Security', 'Docker', 'S3 API', 'Python · GPU worker', 'Astro', 'three.js'];
 const links = [
   { label: 'GitHub', href: SITE.github, rel: 'me' },
+  { label: 'LinkedIn', href: SITE.linkedin, rel: 'me' },
   { label: 'WeVolley', href: 'https://wevolley.sub-co.com' },
-  { label: 'WeavePlay', href: 'https://weaveplay.app' },
-  { label: 'RSS', href: '/rss.xml' },
 ];
 const projects = [
   {
-    name: '위브플레이 · 위볼리',
-    en: 'WeavePlay',
+    name: '위볼리',
+    en: 'WeVolley',
     kind: '생활체육 AI 코칭 · 배구 클럽 앱',
     href: 'https://weaveplay.app',
   },
@@ -57,7 +56,7 @@ const projects = [
       {cards.slice(0, PAGE_SIZE).map((c) => <PostCard {...c} />)}
     </div>
     {pages > 1 && <div class="more" aria-hidden="true" />}
-    <template id="card-template"><PostCard id="" no={0} title="" description="" date="" coverSvg="" /></template>
+    <template id="card-template"><PostCard id="" no={0} title="" description="" date="" coverSvg="" roles={[]} /></template>
   </section>
 
   <dialog class="sheet" id="sheet-about" aria-labelledby="sheet-about-title">

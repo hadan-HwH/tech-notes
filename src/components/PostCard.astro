@@ -1,19 +1,26 @@
 ---
 import { pad, type CardData } from '../lib/site';
+import { isLongHead, splitTitle } from '../lib/title';
 
 type Props = CardData;
 
-const { id, no, title, description, date, coverSvg, project } = Astro.props;
+const { id, no, title, description, date, coverSvg, project, roles } = Astro.props;
+const { head, sub } = splitTitle(title);
 ---
 
 <a class="card" href={`/posts/${id}/`}>
-  <div class="cover" style={`view-transition-name: cover-${id}`} aria-hidden="true">
+  <div class="cover" style={`view-transition-name: cover-${id}`}>
     <Fragment set:html={coverSvg} />
-    <span class="cover-meta"><span>[{pad(no)}]</span><span>{date}</span></span>
+    <h3 class:list={['cover-title', { 'is-long': isLongHead(head) }]} style={`view-transition-name: title-${id}`}>
+      <span class="cover-head">{head}</span> <span class="cover-sub">{sub}</span>
+    </h3>
+    <span class="cover-meta" aria-hidden="true"><span>[{pad(no)}]</span><span>{date}</span></span>
   </div>
   <div class="card-text">
-    <p class="card-tag" hidden={!project}>{project && `#${project}`}</p>
-    <h3 class="card-title" style={`view-transition-name: title-${id}`}>{title}</h3>
+    <p class="card-tags" hidden={!project && roles.length === 0}>
+      {project && <span class="is-project">#{project}</span>}
+      {roles.map((r) => <span>#{r}</span>)}
+    </p>
     <p class="card-desc">{description}</p>
   </div>
 </a>

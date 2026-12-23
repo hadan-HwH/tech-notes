@@ -8,7 +8,7 @@ const site = process.env.SITE_URL ?? 'https://blog.sub-co.com';
 export default defineConfig({
   site,
   integrations: [sitemap()],
-  // 기본값(localhost)은 이 맥에서 IPv6(::1)에만 열려 127.0.0.1 로는 안 열린다. IPv4 로 열면 둘 다 된다
+  // 기본값(localhost)은 맥에서 IPv6(::1)에만 열려 127.0.0.1 로는 안 열린다. IPv4 로 열면 둘 다 된다
   server: { host: '127.0.0.1' },
   build: {
     // CSS 가 작아서 HTML 에 넣는다: 렌더를 막는 요청이 없다
