@@ -5,32 +5,11 @@
   <a href="https://blog.sub-co.com"><b>blog.sub-co.com</b></a>
 </p>
 
-<table>
-  <tr>
-    <th width="50%">첫 화면</th>
-    <th width="50%">글 페이지</th>
-  </tr>
-  <tr>
-    <td>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/home-dark.webp">
-        <img src="assets/home-light.webp" width="100%" alt="블로그 첫 화면. 점으로 표현한 3D 조형물 아래에 소개, 프로젝트, 글 목록이 있다">
-      </picture>
-    </td>
-    <td>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/post-dark.webp">
-        <img src="assets/post-light.webp" width="100%" alt="글 페이지. 선과 점으로 그린 지도 표지 아래에 제목, 날짜, 읽는 시간, 목차가 있다">
-      </picture>
-    </td>
-  </tr>
-</table>
-
 ## 프로젝트 소개
 
-제품을 개발하며 내린 기술적 결정과 구현 과정을 정리하는 개인 블로그입니다. 어떤 대안을 비교했고 왜 그 방법을 선택했는지, 적용한 결과가 어땠는지를 중심으로 기록합니다.
+배구 앱 [위볼리](https://github.com/hadan-HwH/wevolley)를 개발하며 내린 기술적 결정과 구현 과정을 정리하는 개인 블로그입니다. 어떤 대안을 비교했고 왜 그 방법을 선택했는지, 적용한 결과가 어땠는지를 중심으로 기록합니다.
 
-이 저장소에는 블로그의 전체 소스 코드와 글 원문이 있습니다. 글은 정적 페이지로 생성하고 3D 그래픽은 첫 화면에만 사용합니다.
+이 저장소에는 블로그의 전체 소스 코드와 글 원문이 있습니다.
 
 ## 글 목록
 
@@ -53,12 +32,35 @@
 
 | 기능 | 설명 |
 |---|---|
-| 첫 화면 | 점묘와 유리 재질의 3D 조형물을 표시합니다. 그래픽 가속이 없는 기기에서는 생략합니다. |
+| 첫 화면 | 점묘 또는 유리 재질의 3D 조형물을 방문할 때마다 무작위로 표시합니다.<br>그래픽 가속이 없는 기기에서는 생략합니다. |
 | 표지 생성 | 글마다 지정한 아이콘을 점과 선으로 표현한 SVG 표지를 빌드할 때 생성합니다. |
 | 글 읽기 | 목차, 예상 읽기 시간, 진행 표시, 링크 복사를 제공합니다. |
 | 테마 | 밝은 테마와 어두운 테마를 지원하고 선택한 테마를 다음 방문에도 유지합니다. |
-| 페이지 이동 | 클라이언트 라우터 없이 View Transitions와 Speculation Rules를 사용합니다. |
-| 검색과 구독 | 사이트맵, 구조화 데이터, RSS를 빌드할 때 생성합니다. |
+| 페이지 이동 | 페이지가 바뀔 때 화면을 부드럽게 전환하고, 글은 링크에 커서를 올릴 때 미리 불러옵니다. |
+| 검색 엔진, 구독 | 사이트맵, 구조화 데이터, RSS를 빌드할 때 생성합니다. |
+
+## 화면
+
+<table>
+  <tr>
+    <th width="50%">첫 화면</th>
+    <th width="50%">글 페이지</th>
+  </tr>
+  <tr>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/home-dark.webp">
+        <img src="assets/home-light.webp" width="100%" alt="블로그 첫 화면. 점묘로 표현한 3D 조형물 아래에 소개와 프로젝트 메뉴, 최근 글 카드가 이어진다">
+      </picture>
+    </td>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/post-dark.webp">
+        <img src="assets/post-light.webp" width="100%" alt="글 페이지. 점과 선으로 그린 지도 표지 아래에 제목, 날짜, 읽는 시간, 태그, 목차, 본문이 이어진다">
+      </picture>
+    </td>
+  </tr>
+</table>
 
 ## 저장소 구성
 
@@ -67,10 +69,12 @@ tech-notes/
 ├── src/
 │   ├── content/posts/   # 글 원문과 본문 그림
 │   ├── pages/           # 첫 화면, 글 페이지, RSS
+│   ├── layouts/         # 모든 페이지의 공통 틀
 │   ├── components/      # 3D 첫 화면, 글 카드
 │   ├── lib/             # 사이트 설정, 표지 생성
 │   ├── scripts/         # 3D 조형물, 배경 효과, 글 목록 추가 로딩
 │   └── styles/          # 테마와 공통 스타일
+├── public/              # 파비콘
 ├── assets-src/          # 본문 그림을 생성하는 Python 스크립트
 └── scripts/             # 배포, 화면 캡처
 ```
@@ -107,4 +111,4 @@ S3_BUCKET=<버킷> CLOUDFRONT_DISTRIBUTION_ID=<배포 ID> npm run deploy
 
 ## 기술 스택
 
-Astro 6, TypeScript, three.js, Shiki, AWS S3, CloudFront
+Astro 6, TypeScript, three.js, Shiki, View Transitions API, Speculation Rules API, AWS S3, CloudFront
